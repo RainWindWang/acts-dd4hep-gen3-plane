@@ -502,7 +502,7 @@ BOOST_AUTO_TEST_CASE(DD4hepCylidricalDetectorExplicit) {
         std::string detAxis =
             getParamOr<std::string>("axis_definitions", module, "XYZ");
         auto dd4hepDetEl = std::make_shared<DD4hepDetectorElement>(
-            module, detAxis, 1_cm, false, nullptr);
+            module, detAxis, 1_cm, nullptr);
         detectorElements.push_back(dd4hepDetEl);
         layers[layerId].push_back(dd4hepDetEl->surface().getSharedPtr());
       }
@@ -589,7 +589,7 @@ BOOST_AUTO_TEST_CASE(DD4hepCylidricalDetectorExplicit) {
           std::string detAxis =
               getParamOr<std::string>("axis_definitions", module, "XYZ");
           auto dd4hepDetEl = std::make_shared<DD4hepDetectorElement>(
-              module, detAxis, 1_cm, false, nullptr);
+              module, detAxis, 1_cm, nullptr);
           detectorElements.push_back(dd4hepDetEl);
           initialLayers[layerId].push_back(
               dd4hepDetEl->surface().getSharedPtr());
