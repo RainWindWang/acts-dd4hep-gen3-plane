@@ -118,8 +118,11 @@ std::vector<dd4hep::DetElement> BlueprintBuilder::resolveSensitives(
   visitSubtree(detElement, [&](const auto& elem) {
     if (elem.volume().isSensitive()) {
       sensitives.push_back(elem);
-    }
+  //std::cout<<"Sensitive DetElement: " << elem.name()
+  //        << ", shape: " << elem.volume()->GetShape()->ClassName()<<std::endl;
+     }
   });
+
   return sensitives;
 }
 
@@ -163,10 +166,15 @@ Acts::Transform3 convertTGeoTransform(const TGeoShape& shape,
 std::shared_ptr<Acts::Experimental::LayerBlueprintNode>
 BlueprintBuilder::makeLayer(const dd4hep::DetElement& detElement,
                             const std::string& axes,
-                            std::optional<std::string> layerAxes) const {
+                            std::optional<std::string> layerAxes,
+			    std::optional<LayerHelper::LayerType> layerType) const {
   ACTS_DEBUG("Adding layer from element: " << detElement.name());
   auto node = std::make_shared<Acts::Experimental::LayerBlueprintNode>(
       getPathToElementName(detElement));
+
+  if (layerType.has_value()) {
+    node->setLayerType(layerType.value());
+  } // plane or cylinder
 
   auto sensitives = resolveSensitives(detElement);
   ACTS_DEBUG("  Found " << sensitives.size() << " sensitive elements.");
@@ -457,7 +465,7 @@ LayerHelper::build() const {
     }
   }
   for (const auto& element : layerElements) {
-    auto layer = m_builder->makeLayer(element, m_axes.value(), m_layerAxes);
+    auto layer = m_builder->makeLayer(element, m_axes.value(), m_layerAxes, m_layerType);
     if (m_envelope.has_value()) {
       layer->setEnvelope(m_envelope.value());
     }
@@ -490,7 +498,8 @@ PlaneLayerHelper::build() const {
   }
 
   const auto& container = m_container.value();
-
+ACTS_INFO("[PlaneHelper]: building plane container " << container.name());
+ 
   auto node =
       std::make_shared<Acts::Experimental::CuboidContainerBlueprintNode>(
           container.name(), Acts::AxisDirection::AxisZ);
@@ -514,7 +523,7 @@ PlaneLayerHelper::build() const {
   }
 
   for (const auto& element : layerElements) {
-    auto layer = m_builder->makeLayer(element, m_axes.value(), m_layerAxes);
+    auto layer = m_builder->makeLayer(element, m_axes.value(), m_layerAxes, m_layerType);
     if (m_envelope.has_value()) {
       layer->setEnvelope(m_envelope.value());
     }
